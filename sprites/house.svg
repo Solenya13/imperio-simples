@@ -1,17 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140">
   <defs>
-    <linearGradient id="roofL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A0522D"/><stop offset="100%" stop-color="#5D2E0C"/></linearGradient>
-    <linearGradient id="roofR" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8B4513"/><stop offset="100%" stop-color="#3E1F0A"/></linearGradient>
-    <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#F5DEB3"/><stop offset="100%" stop-color="#D2B48C"/></linearGradient>
-    <linearGradient id="wallR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#DEB887"/><stop offset="100%" stop-color="#C19A6B"/></linearGradient>
+    <linearGradient id="gRoofL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C07848"/>
+      <stop offset="100%" stop-color="#6B3E1A"/>
+    </linearGradient>
+    <linearGradient id="gRoofR" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A06030"/>
+      <stop offset="100%" stop-color="#4A2A10"/>
+    </linearGradient>
+    <linearGradient id="gWallL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFE4C4"/>
+      <stop offset="100%" stop-color="#E6C9A8"/>
+    </linearGradient>
+    <linearGradient id="gWallR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F5DEB3"/>
+      <stop offset="100%" stop-color="#D4B896"/>
+    </linearGradient>
   </defs>
-  <ellipse cx="60" cy="100" rx="40" ry="10" fill="#1a300c" opacity="0.4"/>
-  <polygon points="30,70 60,85 90,70 60,55" fill="#8B7355"/>
-  <polygon points="30,70 30,45 60,30 60,55" fill="url(#wallL)"/>
-  <polygon points="90,70 90,45 60,30 60,55" fill="url(#wallR)"/>
-  <polygon points="25,48 60,25 60,35 30,52" fill="url(#roofL)"/>
-  <polygon points="95,48 60,25 60,35 90,52" fill="url(#roofR)"/>
-  <polygon points="50,70 50,55 60,50 60,65" fill="#654321"/>
-  <polygon points="70,60 70,50 78,47 78,57" fill="#87CEEB"/>
-  <polygon points="68,28 72,26 72,38 68,40" fill="#A0522D"/>
+  <ellipse cx="70" cy="118" rx="48" ry="10" fill="#000" opacity="0.25"/>
+  <polygon points="35,85 70,100 105,85 70,70" fill="#A08060"/>
+  <polygon points="35,85 35,50 70,35 70,70" fill="url(#gWallL)"/>
+  <polygon points="105,85 105,50 70,35 70,70" fill="url(#gWallR)"/>
+  <polygon points="28,52 70,22 70,38 38,60" fill="url(#gRoofL)"/>
+  <polygon points="112,52 70,22 70,38 102,60" fill="url(#gRoofR)"/>
+  <polygon points="58,85 58,62 70,56 70,78" fill="#5C3317"/>
+  <polygon points="82,68 82,55 92,51 92,64" fill="#ADD8E6"/>
+  <polygon points="82,68 82,55 87,53 87,66" fill="#87CEEB"/>
+  <polygon points="78,28 84,25 84,42 78,45" fill="#8B4513"/>
 </svg>
