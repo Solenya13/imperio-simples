@@ -12,25 +12,27 @@ body { margin:0; background:#0d1f0a; font-family: system-ui, Arial, sans-serif; 
 #map-container { position:absolute; top:64px; left:0; right:0; bottom:140px; overflow:hidden; background:#1e3a0f; }
 #map { position:absolute; width:2000px; height:1400px; background:#2d5016; background-image: radial-gradient(#1e3a0f 1.5px, transparent 1.5px); background-size:20px 20px; transform-origin:0 0; }
 .tree { position:absolute; font-size:22px; pointer-events:none; }
-.building { position:absolute; width:68px; height:68px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:30px; box-shadow:0 4px 0 #0005; border:2px solid #0003; }
-.building small { font-size:9px; margin-top:-2px; }
-.house { background:#8b5a2b; }
-.farm { background:#2e7d32; }
-.lumber { background:#5d4037; }
-.mine { background:#b8860b; }
-.quarry { background:#78909c; }
-.barracks { background:#6d4c41; }
-.tower { background:#455a64; }
-.wall { background:#616161; }
+.building { position:absolute; width:70px; height:70px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:32px; box-shadow:0 4px 0 #0005, inset 0 2px 0 #fff3; border:2px solid #0004; }
+.building small { font-size:9px; margin-top:-2px; font-weight:600; text-shadow:0 1px 1px #000; }
+.house { background:linear-gradient(#a67c52,#8b5a2b); }
+.farm { background:linear-gradient(#4caf50,#2e7d32); }
+.lumber { background:linear-gradient(#795548,#5d4037); }
+.mine { background:linear-gradient(#d4a017,#b8860b); }
+.quarry { background:linear-gradient(#90a4ae,#78909c); }
+.barracks { background:linear-gradient(#8d6e63,#6d4c41); }
+.tower { background:linear-gradient(#607d8b,#455a64); }
+.wall { background:linear-gradient(#757575,#616161); }
 #bottom { position:absolute; bottom:0; left:0; right:0; height:140px; background:#12240a; z-index:40; display:flex; flex-direction:column; }
 #tabs { display:flex; background:#0d1f0a; }
 #tabs button { flex:1; background:none; border:none; color:#aaa; padding:8px; font-size:13px; font-weight:600; }
 #tabs button.active { background:#1a300c; color:#fff; }
 #build-panel { display:flex; gap:6px; padding:8px; overflow-x:auto; height:100px; align-items:center; }
 button.build-btn { background:#4a7c23; border:none; color:#fff; padding:6px 8px; border-radius:8px; font-size:11px; font-weight:600; min-width:80px; text-align:center; }
+button.build-btn.selected { background:#2e5a14; box-shadow:0 0 0 2px #fff; }
 #log { position:absolute; bottom:148px; left:8px; right:8px; background:rgba(0,0,0,.8); padding:6px 10px; border-radius:8px; font-size:12px; z-index:35; text-align:center; min-height:24px; }
 #wave-info { position:absolute; top:70px; right:8px; background:rgba(180,40,40,.9); padding:4px 10px; border-radius:6px; font-size:12px; z-index:30; }
 #tooltip { position:fixed; background:#000d; color:#fff; padding:6px 10px; border-radius:6px; font-size:12px; pointer-events:none; z-index:100; display:none; }
+#place-mode { position:absolute; top:70px; left:8px; background:#ff9800; color:#000; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:600; z-index:30; display:none; }
 </style>
 </head>
 <body>
@@ -43,8 +45,9 @@ button.build-btn { background:#4a7c23; border:none; color:#fff; padding:6px 8px;
   <span>⭐ Nv.<b id="level">1</b> (<b id="xp">0</b>)</span>
 </div>
 <div id="wave-info">Onda: <b id="wave">0</b></div>
+<div id="place-mode">Toca no mapa para colocar</div>
 <div id="map-container"><div id="map"></div></div>
-<div id="log">Zoom com dois dedos. Mantém premido para ver custos.</div>
+<div id="log">Toca num edifício e depois no mapa para colocar. Zoom com dois dedos.</div>
 <div id="bottom">
   <div id="tabs">
     <button class="active" onclick="showTab('build')">Construir</button>
@@ -65,11 +68,13 @@ let translateX = 0, translateY = 0;
 let isPanning = false;
 let startX = 0, startY = 0;
 let lastDist = 0;
+let placingType = null;
 const map = document.getElementById('map');
 const container = document.getElementById('map-container');
 const logEl = document.getElementById('log');
 const buildPanel = document.getElementById('build-panel');
 const tooltip = document.getElementById('tooltip');
+const placeMode = document.getElementById('place-mode');
 
 const buildingTypes = {
   house: { name: 'Casa', icon: '🏠', cost: { wood: 30 }, effect: () => res.maxpop += 6 },
@@ -125,24 +130,35 @@ function spawnTrees() {
   }
 }
 
-function build(type) {
-  const b = buildingTypes[type];
-  if (!b) return;
+function selectPlace(type) {
+  placingType = type;
+  placeMode.style.display = 'block';
+  document.querySelectorAll('.build-btn').forEach(b => b.classList.remove('selected'));
+  if (event && event.target) event.target.classList.add('selected');
+  log('Toca no mapa para colocar ' + buildingTypes[type].name);
+}
+
+function placeAt(x, y) {
+  if (!placingType) return;
+  const b = buildingTypes[placingType];
   for (let r in b.cost) {
-    if (res[r] < b.cost[r]) { log('Falta ' + r + '!'); return; }
+    if (res[r] < b.cost[r]) { log('Falta ' + r + '!'); placingType = null; placeMode.style.display = 'none'; return; }
   }
   for (let r in b.cost) res[r] -= b.cost[r];
 
   const el = document.createElement('div');
-  el.className = 'building ' + type;
+  el.className = 'building ' + placingType;
   el.innerHTML = b.icon + '<small>' + b.name + '</small>';
-  el.style.left = (120 + Math.random() * 1600) + 'px';
-  el.style.top = (80 + Math.random() * 1100) + 'px';
+  el.style.left = (x - 35) + 'px';
+  el.style.top = (y - 35) + 'px';
   map.appendChild(el);
-  buildings.push({ type });
+  buildings.push({ type: placingType, x: x-35, y: y-35 });
   b.effect();
   addXP(10);
-  log(b.name + ' construído!');
+  log(b.name + ' colocado!');
+  placingType = null;
+  placeMode.style.display = 'none';
+  document.querySelectorAll('.build-btn').forEach(b => b.classList.remove('selected'));
   save();
   updateUI();
 }
@@ -183,13 +199,15 @@ function showTab(tab) {
   if (event) event.target.classList.add('active');
   else document.querySelector('#tabs button').classList.add('active');
   buildPanel.innerHTML = '';
+  placingType = null;
+  placeMode.style.display = 'none';
   if (tab === 'build') {
     for (let t in buildingTypes) {
       const b = buildingTypes[t];
       const btn = document.createElement('button');
       btn.className = 'build-btn';
       btn.innerHTML = b.icon + '<br>' + b.name;
-      btn.onclick = () => build(t);
+      btn.onclick = () => selectPlace(t);
       let pressTimer;
       btn.onpointerdown = (e) => { e.preventDefault(); pressTimer = setTimeout(() => showCost(btn, b.cost), 400); };
       btn.onpointerup = () => { clearTimeout(pressTimer); hideCost(); };
@@ -278,8 +296,8 @@ function load() {
       const el = document.createElement('div');
       el.className = 'building ' + b.type;
       el.innerHTML = buildingTypes[b.type].icon + '<small>' + buildingTypes[b.type].name + '</small>';
-      el.style.left = (120 + Math.random() * 1600) + 'px';
-      el.style.top = (80 + Math.random() * 1100) + 'px';
+      el.style.left = (b.x || 120) + 'px';
+      el.style.top = (b.y || 80) + 'px';
       map.appendChild(el);
     });
   } else {
@@ -289,6 +307,14 @@ function load() {
   translateY = (container.clientHeight - 1400 * scale) / 2;
   applyTransform();
 }
+
+container.addEventListener('click', e => {
+  if (!placingType) return;
+  const rect = container.getBoundingClientRect();
+  const x = (e.clientX - rect.left - translateX) / scale;
+  const y = (e.clientY - rect.top - translateY) / scale;
+  placeAt(x, y);
+});
 
 container.addEventListener('touchstart', e => {
   if (e.touches.length === 2) {
@@ -323,7 +349,17 @@ container.addEventListener('touchmove', e => {
   }
 }, {passive: false});
 
-container.addEventListener('touchend', () => { isPanning = false; lastDist = 0; });
+container.addEventListener('touchend', e => {
+  isPanning = false;
+  lastDist = 0;
+  if (placingType && e.changedTouches.length === 1) {
+    const t = e.changedTouches[0];
+    const rect = container.getBoundingClientRect();
+    const x = (t.clientX - rect.left - translateX) / scale;
+    const y = (t.clientY - rect.top - translateY) / scale;
+    placeAt(x, y);
+  }
+});
 
 load();
 showTab('build');
