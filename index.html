@@ -3,33 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1">
-<title>Império do Sol - Construção de Aldeia</title>
+<title>Império do Sol</title>
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin:0; background:#0d1f0a; font-family: system-ui, Arial, sans-serif; color:#fff; touch-action: manipulation; height:100vh; overflow:hidden; }
+body { margin:0; background:#0d1f0a; font-family: system-ui, Arial, sans-serif; color:#fff; touch-action: none; height:100vh; overflow:hidden; }
 #game { position:relative; width:100vw; height:100vh; }
-#ui { position:absolute; top:0; left:0; right:0; height:70px; background:#12240a; display:flex; flex-wrap:wrap; align-items:center; padding:4px 8px; gap:8px 12px; font-size:13px; z-index:30; box-shadow:0 2px 8px rgba(0,0,0,.5); }
-#ui span { background:#1a300c; padding:4px 8px; border-radius:6px; }
-#map { position:absolute; top:70px; left:0; right:0; bottom:140px; background:#2d5016; background-image: radial-gradient(#1e3a0f 1.5px, transparent 1.5px); background-size: 22px 22px; overflow:auto; }
-.building { position:absolute; width:70px; height:70px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:28px; cursor:pointer; box-shadow:0 4px 0 #0005; user-select:none; border:2px solid #0003; }
-.building small { font-size:10px; margin-top:-2px; }
-.house { background:#8b5a2b; }
-.farm { background:#2e7d32; }
-.lumber { background:#5d4037; }
-.mine { background:#b8860b; }
-.quarry { background:#78909c; }
-.barracks { background:#6d4c41; }
-.tower { background:#455a64; }
-.wall { background:#616161; }
-#bottom { position:absolute; bottom:0; left:0; right:0; height:140px; background:#12240a; display:flex; flex-direction:column; z-index:30; }
+#ui { position:absolute; top:0; left:0; right:0; height:68px; background:#12240a; display:flex; flex-wrap:wrap; align-items:center; padding:4px 6px; gap:6px 10px; font-size:12.5px; z-index:40; box-shadow:0 2px 8px #0008; }
+#ui span { background:#1a300c; padding:3px 7px; border-radius:6px; }
+#map-container { position:absolute; top:68px; left:0; right:0; bottom:145px; overflow:hidden; background:#1e3a0f; }
+#map { position:absolute; width:1800px; height:1200px; background:#2d5016; background-image: radial-gradient(#1e3a0f 1.2px, transparent 1.2px); background-size:18px 18px; transform-origin:0 0; }
+.tree { position:absolute; font-size:22px; pointer-events:none; opacity:0.85; }
+.building { position:absolute; width:72px; height:72px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; user-select:none; filter:drop-shadow(0 3px 2px #0006); }
+.building .icon { font-size:36px; line-height:1; }
+.building .name { font-size:9px; background:#0006; padding:1px 4px; border-radius:4px; margin-top:2px; }
+#bottom { position:absolute; bottom:0; left:0; right:0; height:145px; background:#12240a; z-index:40; display:flex; flex-direction:column; }
 #tabs { display:flex; background:#0d1f0a; }
-#tabs button { flex:1; background:none; border:none; color:#aaa; padding:8px; font-size:12px; font-weight:600; }
+#tabs button { flex:1; background:none; border:none; color:#aaa; padding:9px; font-size:13px; font-weight:600; }
 #tabs button.active { background:#1a300c; color:#fff; }
-#build-panel { display:flex; gap:6px; padding:8px; overflow-x:auto; height:100px; align-items:center; }
-button.build-btn { background:#4a7c23; border:none; color:#fff; padding:8px 10px; border-radius:8px; font-size:12px; font-weight:600; min-width:85px; text-align:center; }
+#build-panel { display:flex; gap:7px; padding:8px; overflow-x:auto; height:105px; align-items:center; }
+button.build-btn { background:#4a7c23; border:none; color:#fff; padding:6px 8px; border-radius:8px; font-size:11px; font-weight:600; min-width:78px; text-align:center; position:relative; }
 button.build-btn:active { background:#3a6219; }
-#log { position:absolute; bottom:150px; left:8px; right:8px; background:rgba(0,0,0,.75); padding:6px 10px; border-radius:8px; font-size:12px; z-index:25; text-align:center; min-height:28px; }
-#wave-info { position:absolute; top:76px; right:8px; background:rgba(180,40,40,.85); padding:4px 10px; border-radius:6px; font-size:12px; z-index:20; }
+#log { position:absolute; bottom:152px; left:8px; right:8px; background:rgba(0,0,0,.8); padding:6px 10px; border-radius:8px; font-size:12px; z-index:35; text-align:center; min-height:26px; }
+#wave-info { position:absolute; top:74px; right:8px; background:rgba(180,40,40,.9); padding:4px 10px; border-radius:6px; font-size:12px; z-index:30; }
+#tooltip { position:fixed; background:#000c; color:#fff; padding:6px 10px; border-radius:6px; font-size:12px; pointer-events:none; z-index:100; display:none; }
 </style>
 </head>
 <body>
@@ -43,8 +39,8 @@ button.build-btn:active { background:#3a6219; }
     <span>⭐ Nv.<b id="level">1</b> (<b id="xp">0</b>)</span>
   </div>
   <div id="wave-info">Onda: <b id="wave">0</b></div>
-  <div id="map"></div>
-  <div id="log">Bem-vindo ao Império do Sol! Constrói e defende a tua aldeia.</div>
+  <div id="map-container"><div id="map"></div></div>
+  <div id="log">Bem-vindo ao Império do Sol! Usa dois dedos para zoom. Toque longo para ver custos.</div>
   <div id="bottom">
     <div id="tabs">
       <button class="active" onclick="showTab('build')">Construir</button>
@@ -54,15 +50,22 @@ button.build-btn:active { background:#3a6219; }
     <div id="build-panel"></div>
   </div>
 </div>
+<div id="tooltip"></div>
 <script>
 let res = { gold: 200, wood: 120, food: 80, stone: 40, pop: 3, maxpop: 15, level: 1, xp: 0 };
 let buildings = [];
 let units = { villagers: 3, soldiers: 0, archers: 0 };
 let wave = 0;
 let nextWaveTimer = 0;
+let scale = 1;
+let translateX = 0, translateY = 0;
+let isPanning = false;
+let startX, startY;
 const map = document.getElementById('map');
+const container = document.getElementById('map-container');
 const logEl = document.getElementById('log');
 const buildPanel = document.getElementById('build-panel');
+const tooltip = document.getElementById('tooltip');
 
 const buildingTypes = {
   house: { name: 'Casa', icon: '🏠', cost: { wood: 30 }, effect: () => res.maxpop += 6 },
@@ -90,7 +93,7 @@ function updateUI() {
 function log(msg) {
   logEl.textContent = msg;
   clearTimeout(logEl._t);
-  logEl._t = setTimeout(() => logEl.textContent = '', 3200);
+  logEl._t = setTimeout(() => logEl.textContent = '', 3000);
 }
 
 function addXP(amount) {
@@ -103,6 +106,21 @@ function addXP(amount) {
   }
 }
 
+function applyTransform() {
+  map.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+}
+
+function spawnTrees() {
+  for (let i = 0; i < 45; i++) {
+    const t = document.createElement('div');
+    t.className = 'tree';
+    t.textContent = Math.random() > 0.5 ? '🌳' : '🌲';
+    t.style.left = Math.random() * 1700 + 'px';
+    t.style.top = Math.random() * 1100 + 'px';
+    map.appendChild(t);
+  }
+}
+
 function build(type) {
   const b = buildingTypes[type];
   if (!b) return;
@@ -112,10 +130,10 @@ function build(type) {
   for (let r in b.cost) res[r] -= b.cost[r];
 
   const el = document.createElement('div');
-  el.className = 'building ' + type;
-  el.innerHTML = b.icon + '<small>' + b.name + '</small>';
-  el.style.left = (10 + Math.random() * (map.clientWidth - 90)) + 'px';
-  el.style.top = (10 + Math.random() * (map.clientHeight - 90)) + 'px';
+  el.className = 'building';
+  el.innerHTML = `<div class="icon">${b.icon}</div><div class="name">${b.name}</div>`;
+  el.style.left = (100 + Math.random() * 1400) + 'px';
+  el.style.top = (80 + Math.random() * 900) + 'px';
   map.appendChild(el);
   buildings.push({ type });
   b.effect();
@@ -144,9 +162,22 @@ function train(type) {
   updateUI();
 }
 
+function showCost(btn, cost) {
+  let txt = 'Custo: ';
+  for (let r in cost) txt += r + ' ' + cost[r] + '  ';
+  tooltip.textContent = txt;
+  tooltip.style.display = 'block';
+  const rect = btn.getBoundingClientRect();
+  tooltip.style.left = rect.left + 'px';
+  tooltip.style.top = (rect.top - 30) + 'px';
+}
+
+function hideCost() { tooltip.style.display = 'none'; }
+
 function showTab(tab) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
+  if (event) event.target.classList.add('active');
+  else document.querySelector('#tabs button').classList.add('active');
   buildPanel.innerHTML = '';
   if (tab === 'build') {
     for (let t in buildingTypes) {
@@ -155,19 +186,26 @@ function showTab(tab) {
       btn.className = 'build-btn';
       btn.innerHTML = b.icon + '<br>' + b.name;
       btn.onclick = () => build(t);
+      btn.onpointerdown = () => { showCost(btn, b.cost); };
+      btn.onpointerup = hideCost;
+      btn.onpointerleave = hideCost;
+      btn.oncontextmenu = (e) => { e.preventDefault(); showCost(btn, b.cost); };
       buildPanel.appendChild(btn);
     }
   } else if (tab === 'train') {
     const trains = [
-      { type: 'villager', icon: '👤', name: 'Aldeão' },
-      { type: 'soldier', icon: '🛡️', name: 'Soldado' },
-      { type: 'archer', icon: '🏹', name: 'Arqueiro' }
+      { type: 'villager', icon: '👤', name: 'Aldeão', cost: { food: 15, wood: 5 } },
+      { type: 'soldier', icon: '🛡️', name: 'Soldado', cost: { food: 30, gold: 20 } },
+      { type: 'archer', icon: '🏹', name: 'Arqueiro', cost: { food: 25, wood: 15, gold: 10 } }
     ];
     trains.forEach(tr => {
       const btn = document.createElement('button');
       btn.className = 'build-btn';
       btn.innerHTML = tr.icon + '<br>' + tr.name;
       btn.onclick = () => train(tr.type);
+      btn.onpointerdown = () => showCost(btn, tr.cost);
+      btn.onpointerup = hideCost;
+      btn.onpointerleave = hideCost;
       buildPanel.appendChild(btn);
     });
   } else {
@@ -203,7 +241,7 @@ function startWave() {
   const strength = 5 + wave * 3;
   const defense = units.soldiers * 4 + units.archers * 3 + buildings.filter(b => b.type === 'tower').length * 8 + buildings.filter(b => b.type === 'wall').length * 2;
   if (defense >= strength) {
-    log('Onda ' + wave + ' derrotada! Defesa forte.');
+    log('Onda ' + wave + ' derrotada!');
     addXP(15 + wave * 2);
     res.gold += 10 + wave * 5;
   } else {
@@ -230,16 +268,48 @@ function load() {
     wave = s.wave || 0;
     buildings = s.buildings || [];
     map.innerHTML = '';
+    spawnTrees();
     buildings.forEach(b => {
       const el = document.createElement('div');
-      el.className = 'building ' + b.type;
-      el.innerHTML = buildingTypes[b.type].icon + '<small>' + buildingTypes[b.type].name + '</small>';
-      el.style.left = (10 + Math.random() * (map.clientWidth - 90)) + 'px';
-      el.style.top = (10 + Math.random() * (map.clientHeight - 90)) + 'px';
+      el.className = 'building';
+      el.innerHTML = `<div class="icon">${buildingTypes[b.type].icon}</div><div class="name">${buildingTypes[b.type].name}</div>`;
+      el.style.left = (100 + Math.random() * 1400) + 'px';
+      el.style.top = (80 + Math.random() * 900) + 'px';
       map.appendChild(el);
     });
+  } else {
+    spawnTrees();
   }
 }
+
+// Zoom and pan
+let lastDist = 0;
+container.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) {
+    lastDist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
+  } else if (e.touches.length === 1) {
+    isPanning = true;
+    startX = e.touches[0].pageX - translateX;
+    startY = e.touches[0].pageY - translateY;
+  }
+}, {passive: true});
+
+container.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length === 2) {
+    const dist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
+    const delta = dist / lastDist;
+    scale = Math.min(2.5, Math.max(0.5, scale * delta));
+    lastDist = dist;
+    applyTransform();
+  } else if (e.touches.length === 1 && isPanning) {
+    translateX = e.touches[0].pageX - startX;
+    translateY = e.touches[0].pageY - startY;
+    applyTransform();
+  }
+}, {passive: false});
+
+container.addEventListener('touchend', () => { isPanning = false; lastDist = 0; });
 
 load();
 showTab('build');
