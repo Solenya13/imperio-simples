@@ -1,18 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <defs>
-    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#8B4513"/>
-      <stop offset="100%" stop-color="#5D2E0C"/>
-    </linearGradient>
-    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F5DEB3"/>
-      <stop offset="100%" stop-color="#D2B48C"/>
-    </linearGradient>
+    <linearGradient id="roofL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A0522D"/><stop offset="100%" stop-color="#5D2E0C"/></linearGradient>
+    <linearGradient id="roofR" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8B4513"/><stop offset="100%" stop-color="#3E1F0A"/></linearGradient>
+    <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#F5DEB3"/><stop offset="100%" stop-color="#D2B48C"/></linearGradient>
+    <linearGradient id="wallR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#DEB887"/><stop offset="100%" stop-color="#C19A6B"/></linearGradient>
   </defs>
-  <ellipse cx="50" cy="85" rx="35" ry="8" fill="#2d5016"/>
-  <polygon points="15,55 50,20 85,55" fill="url(#roof)"/>
-  <rect x="25" y="50" width="50" height="35" fill="url(#wall)"/>
-  <rect x="42" y="65" width="16" height="20" fill="#654321"/>
-  <rect x="60" y="58" width="12" height="12" fill="#87CEEB"/>
-  <polygon points="48,15 52,15 52,25 48,25" fill="#A0522D"/>
+  <ellipse cx="60" cy="100" rx="40" ry="10" fill="#1a300c" opacity="0.4"/>
+  <polygon points="30,70 60,85 90,70 60,55" fill="#8B7355"/>
+  <polygon points="30,70 30,45 60,30 60,55" fill="url(#wallL)"/>
+  <polygon points="90,70 90,45 60,30 60,55" fill="url(#wallR)"/>
+  <polygon points="25,48 60,25 60,35 30,52" fill="url(#roofL)"/>
+  <polygon points="95,48 60,25 60,35 90,52" fill="url(#roofR)"/>
+  <polygon points="50,70 50,55 60,50 60,65" fill="#654321"/>
+  <polygon points="70,60 70,50 78,47 78,57" fill="#87CEEB"/>
+  <polygon points="68,28 72,26 72,38 68,40" fill="#A0522D"/>
 </svg>
