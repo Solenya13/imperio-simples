@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1">
+<title>Império Simples</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin:0; background:#1a300c; font-family: system-ui, Arial, sans-serif; color:#fff; touch-action: manipulation; height:100vh; overflow:hidden; }
+#game { position:relative; width:100vw; height:100vh; }
+#ui { position:absolute; top:0; left:0; right:0; height:56px; background:#12240a; display:flex; align-items:center; padding:0 12px; gap:14px; font-size:15px; z-index:20; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+#map { position:absolute; top:56px; left:0; right:0; bottom:100px; background:#3d6b1e; background-image: radial-gradient(#2f5417 1px, transparent 1px); background-size: 20px 20px; overflow:auto; }
+.building { position:absolute; width:64px; height:64px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:32px; cursor:pointer; box-shadow:0 3px 0 #0004; user-select:none; }
+.house { background:#8b5a2b; }
+.mine { background:#b8860b; }
+.barracks { background:#6b4423; }
+.farm { background:#2e7d32; }
+#bottom { position:absolute; bottom:0; left:0; right:0; height:100px; background:#12240a; display:flex; gap:8px; padding:10px; overflow-x:auto; z-index:20; align-items:center; }
+button { background:#4a7c23; border:none; color:#fff; padding:14px 16px; border-radius:10px; font-size:14px; font-weight:600; min-width:100px; white-space:nowrap; }
+button:active { background:#3a6219; transform:scale(0.97); }
+#log { position:absolute; bottom:110px; left:10px; right:10px; background:rgba(0,0,0,.7); padding:8px 12px; border-radius:8px; font-size:13px; z-index:15; text-align:center; }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="ui">
+    <span>💰 <b id="gold">100</b></span>
+    <span>🪵 <b id="wood">60</b></span>
+    <span>🍞 <b id="food">40</b></span>
+    <span>👥 <b id="pop">2</b>/<b id="maxpop">10</b></span>
+  </div>
+  <div id="map"></div>
+  <div id="log">Bem-vindo! Constrói e treina aldeões. Os recursos sobem sozinhos.</div>
+  <div id="bottom">
+    <button onclick="build('house')">🏠 Casa<br><small>20 🪵</small></button>
+    <button onclick="build('farm')">🌾 Campo<br><small>15 🪵</small></button>
+    <button onclick="build('mine')">⛏️ Mina<br><small>25 🪵</small></button>
+    <button onclick="build('barracks')">⚔️ Quartel<br><small>30🪵+15💰</small></button>
+    <button onclick="train()">👤 Aldeão<br><small>10 🍞</small></button>
+  </div>
+</div>
+<script>
+let res = { gold: 100, wood: 60, food: 40, pop: 2, maxpop: 10 };
+let buildings = [];
+const map = document.getElementById('map');
+const logEl = document.getElementById('log');
+
+function updateUI() {
+  document.getElementById('gold').textContent = Math.floor(res.gold);
+  document.getElementById('wood').textContent = Math.floor(res.wood);
+  document.getElementById('food').textContent = Math.floor(res.food);
+  document.getElementById('pop').textContent = res.pop;
+  document.getElementById('maxpop').textContent = res.maxpop;
+}
+
+function log(msg) {
+  logEl.textContent = msg;
+  clearTimeout(logEl._t);
+  logEl._t = setTimeout(() => logEl.textContent = '', 2800);
+}
+
+function build(type) {
+  const costs = {
+    house: { wood: 20 },
+    farm: { wood: 15 },
+    mine: { wood: 25 },
+    barracks: { wood: 30, gold: 15 }
+  };
+  const c = costs[type];
+  if ((c.wood && res.wood < c.wood) || (c.gold && res.gold < c.gold)) {
+    log('Recursos insuficientes!');
+    return;
+  }
+  if (c.wood) res.wood -= c.wood;
+  if (c.gold) res.gold -= c.gold;
+
+  const el = document.createElement('div');
+  el.className = 'building ' + type;
+  const icons = { house: '🏠', farm: '🌾', mine: '⛏️', barracks: '⚔️' };
+  el.textContent = icons[type];
+  el.style.left = (20 + Math.random() * (map.clientWidth - 90)) + 'px';
+  el.style.top = (20 + Math.random() * (map.clientHeight - 90)) + 'px';
+  map.appendChild(el);
+  buildings.push({ type });
+
+  if (type === 'house') res.maxpop += 5;
+  log(type === 'house' ? 'Casa construída! +5 população' : 'Construído!');
+  updateUI();
+}
+
+function train() {
+  if (res.food < 10) { log('Comida insuficiente!'); return; }
+  if (res.pop >= res.maxpop) { log('Limite de população! Constrói casas.'); return; }
+  res.food -= 10;
+  res.pop += 1;
+  log('Novo aldeão treinado!');
+  updateUI();
+}
+
+setInterval(() => {
+  let g = 0, f = 0, w = 0;
+  buildings.forEach(b => {
+    if (b.type === 'mine') g += 1.2;
+    if (b.type === 'farm') f += 1.5;
+    if (b.type === 'house') w += 0.3;
+  });
+  g += res.pop * 0.25;
+  f += res.pop * 0.4;
+  w += res.pop * 0.15;
+  res.gold += g;
+  res.food += f;
+  res.wood += w;
+  updateUI();
+}, 1800);
+
+// Start with one house
+build('house');
+res.wood += 20;
+updateUI();
+</script>
+</body>
+</html>
