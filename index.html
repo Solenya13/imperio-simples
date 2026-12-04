@@ -3,120 +3,249 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1">
-<title>Império Simples</title>
+<title>Império do Sol - Construção de Aldeia</title>
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin:0; background:#1a300c; font-family: system-ui, Arial, sans-serif; color:#fff; touch-action: manipulation; height:100vh; overflow:hidden; }
+body { margin:0; background:#0d1f0a; font-family: system-ui, Arial, sans-serif; color:#fff; touch-action: manipulation; height:100vh; overflow:hidden; }
 #game { position:relative; width:100vw; height:100vh; }
-#ui { position:absolute; top:0; left:0; right:0; height:56px; background:#12240a; display:flex; align-items:center; padding:0 12px; gap:14px; font-size:15px; z-index:20; box-shadow:0 2px 6px rgba(0,0,0,.4); }
-#map { position:absolute; top:56px; left:0; right:0; bottom:100px; background:#3d6b1e; background-image: radial-gradient(#2f5417 1px, transparent 1px); background-size: 20px 20px; overflow:auto; }
-.building { position:absolute; width:64px; height:64px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:32px; cursor:pointer; box-shadow:0 3px 0 #0004; user-select:none; }
+#ui { position:absolute; top:0; left:0; right:0; height:70px; background:#12240a; display:flex; flex-wrap:wrap; align-items:center; padding:4px 8px; gap:8px 12px; font-size:13px; z-index:30; box-shadow:0 2px 8px rgba(0,0,0,.5); }
+#ui span { background:#1a300c; padding:4px 8px; border-radius:6px; }
+#map { position:absolute; top:70px; left:0; right:0; bottom:140px; background:#2d5016; background-image: radial-gradient(#1e3a0f 1.5px, transparent 1.5px); background-size: 22px 22px; overflow:auto; }
+.building { position:absolute; width:70px; height:70px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:28px; cursor:pointer; box-shadow:0 4px 0 #0005; user-select:none; border:2px solid #0003; }
+.building small { font-size:10px; margin-top:-2px; }
 .house { background:#8b5a2b; }
-.mine { background:#b8860b; }
-.barracks { background:#6b4423; }
 .farm { background:#2e7d32; }
-#bottom { position:absolute; bottom:0; left:0; right:0; height:100px; background:#12240a; display:flex; gap:8px; padding:10px; overflow-x:auto; z-index:20; align-items:center; }
-button { background:#4a7c23; border:none; color:#fff; padding:14px 16px; border-radius:10px; font-size:14px; font-weight:600; min-width:100px; white-space:nowrap; }
-button:active { background:#3a6219; transform:scale(0.97); }
-#log { position:absolute; bottom:110px; left:10px; right:10px; background:rgba(0,0,0,.7); padding:8px 12px; border-radius:8px; font-size:13px; z-index:15; text-align:center; }
+.lumber { background:#5d4037; }
+.mine { background:#b8860b; }
+.quarry { background:#78909c; }
+.barracks { background:#6d4c41; }
+.tower { background:#455a64; }
+.wall { background:#616161; }
+#bottom { position:absolute; bottom:0; left:0; right:0; height:140px; background:#12240a; display:flex; flex-direction:column; z-index:30; }
+#tabs { display:flex; background:#0d1f0a; }
+#tabs button { flex:1; background:none; border:none; color:#aaa; padding:8px; font-size:12px; font-weight:600; }
+#tabs button.active { background:#1a300c; color:#fff; }
+#build-panel { display:flex; gap:6px; padding:8px; overflow-x:auto; height:100px; align-items:center; }
+button.build-btn { background:#4a7c23; border:none; color:#fff; padding:8px 10px; border-radius:8px; font-size:12px; font-weight:600; min-width:85px; text-align:center; }
+button.build-btn:active { background:#3a6219; }
+#log { position:absolute; bottom:150px; left:8px; right:8px; background:rgba(0,0,0,.75); padding:6px 10px; border-radius:8px; font-size:12px; z-index:25; text-align:center; min-height:28px; }
+#wave-info { position:absolute; top:76px; right:8px; background:rgba(180,40,40,.85); padding:4px 10px; border-radius:6px; font-size:12px; z-index:20; }
 </style>
 </head>
 <body>
 <div id="game">
   <div id="ui">
-    <span>💰 <b id="gold">100</b></span>
-    <span>🪵 <b id="wood">60</b></span>
-    <span>🍞 <b id="food">40</b></span>
-    <span>👥 <b id="pop">2</b>/<b id="maxpop">10</b></span>
+    <span>💰 <b id="gold">200</b></span>
+    <span>🪵 <b id="wood">120</b></span>
+    <span>🍞 <b id="food">80</b></span>
+    <span>🪨 <b id="stone">40</b></span>
+    <span>👥 <b id="pop">3</b>/<b id="maxpop">15</b></span>
+    <span>⭐ Nv.<b id="level">1</b> (<b id="xp">0</b>)</span>
   </div>
+  <div id="wave-info">Onda: <b id="wave">0</b></div>
   <div id="map"></div>
-  <div id="log">Bem-vindo! Constrói e treina aldeões. Os recursos sobem sozinhos.</div>
+  <div id="log">Bem-vindo ao Império do Sol! Constrói e defende a tua aldeia.</div>
   <div id="bottom">
-    <button onclick="build('house')">🏠 Casa<br><small>20 🪵</small></button>
-    <button onclick="build('farm')">🌾 Campo<br><small>15 🪵</small></button>
-    <button onclick="build('mine')">⛏️ Mina<br><small>25 🪵</small></button>
-    <button onclick="build('barracks')">⚔️ Quartel<br><small>30🪵+15💰</small></button>
-    <button onclick="train()">👤 Aldeão<br><small>10 🍞</small></button>
+    <div id="tabs">
+      <button class="active" onclick="showTab('build')">Construir</button>
+      <button onclick="showTab('train')">Treinar</button>
+      <button onclick="showTab('info')">Info</button>
+    </div>
+    <div id="build-panel"></div>
   </div>
 </div>
 <script>
-let res = { gold: 100, wood: 60, food: 40, pop: 2, maxpop: 10 };
+let res = { gold: 200, wood: 120, food: 80, stone: 40, pop: 3, maxpop: 15, level: 1, xp: 0 };
 let buildings = [];
+let units = { villagers: 3, soldiers: 0, archers: 0 };
+let wave = 0;
+let nextWaveTimer = 0;
 const map = document.getElementById('map');
 const logEl = document.getElementById('log');
+const buildPanel = document.getElementById('build-panel');
+
+const buildingTypes = {
+  house: { name: 'Casa', icon: '🏠', cost: { wood: 30 }, effect: () => res.maxpop += 6 },
+  farm: { name: 'Campo', icon: '🌾', cost: { wood: 25 }, effect: () => {} },
+  lumber: { name: 'Serraria', icon: '🪓', cost: { wood: 20, gold: 10 }, effect: () => {} },
+  mine: { name: 'Mina', icon: '⛏️', cost: { wood: 35, stone: 10 }, effect: () => {} },
+  quarry: { name: 'Pedreira', icon: '🪨', cost: { wood: 30, gold: 15 }, effect: () => {} },
+  barracks: { name: 'Quartel', icon: '⚔️', cost: { wood: 50, gold: 30, stone: 20 }, effect: () => {} },
+  tower: { name: 'Torre', icon: '🗼', cost: { stone: 40, gold: 25 }, effect: () => {} },
+  wall: { name: 'Muralha', icon: '🧱', cost: { stone: 25 }, effect: () => {} }
+};
 
 function updateUI() {
   document.getElementById('gold').textContent = Math.floor(res.gold);
   document.getElementById('wood').textContent = Math.floor(res.wood);
   document.getElementById('food').textContent = Math.floor(res.food);
+  document.getElementById('stone').textContent = Math.floor(res.stone);
   document.getElementById('pop').textContent = res.pop;
   document.getElementById('maxpop').textContent = res.maxpop;
+  document.getElementById('level').textContent = res.level;
+  document.getElementById('xp').textContent = res.xp;
+  document.getElementById('wave').textContent = wave;
 }
 
 function log(msg) {
   logEl.textContent = msg;
   clearTimeout(logEl._t);
-  logEl._t = setTimeout(() => logEl.textContent = '', 2800);
+  logEl._t = setTimeout(() => logEl.textContent = '', 3200);
+}
+
+function addXP(amount) {
+  res.xp += amount;
+  const needed = res.level * 50;
+  if (res.xp >= needed) {
+    res.xp -= needed;
+    res.level++;
+    log('Subiste para o nível ' + res.level + '!');
+  }
 }
 
 function build(type) {
-  const costs = {
-    house: { wood: 20 },
-    farm: { wood: 15 },
-    mine: { wood: 25 },
-    barracks: { wood: 30, gold: 15 }
-  };
-  const c = costs[type];
-  if ((c.wood && res.wood < c.wood) || (c.gold && res.gold < c.gold)) {
-    log('Recursos insuficientes!');
-    return;
+  const b = buildingTypes[type];
+  if (!b) return;
+  for (let r in b.cost) {
+    if (res[r] < b.cost[r]) { log('Falta ' + r + '!'); return; }
   }
-  if (c.wood) res.wood -= c.wood;
-  if (c.gold) res.gold -= c.gold;
+  for (let r in b.cost) res[r] -= b.cost[r];
 
   const el = document.createElement('div');
   el.className = 'building ' + type;
-  const icons = { house: '🏠', farm: '🌾', mine: '⛏️', barracks: '⚔️' };
-  el.textContent = icons[type];
-  el.style.left = (20 + Math.random() * (map.clientWidth - 90)) + 'px';
-  el.style.top = (20 + Math.random() * (map.clientHeight - 90)) + 'px';
+  el.innerHTML = b.icon + '<small>' + b.name + '</small>';
+  el.style.left = (10 + Math.random() * (map.clientWidth - 90)) + 'px';
+  el.style.top = (10 + Math.random() * (map.clientHeight - 90)) + 'px';
   map.appendChild(el);
   buildings.push({ type });
-
-  if (type === 'house') res.maxpop += 5;
-  log(type === 'house' ? 'Casa construída! +5 população' : 'Construído!');
+  b.effect();
+  addXP(10);
+  log(b.name + ' construído!');
+  save();
   updateUI();
 }
 
-function train() {
-  if (res.food < 10) { log('Comida insuficiente!'); return; }
-  if (res.pop >= res.maxpop) { log('Limite de população! Constrói casas.'); return; }
-  res.food -= 10;
-  res.pop += 1;
-  log('Novo aldeão treinado!');
+function train(type) {
+  const costs = {
+    villager: { food: 15, wood: 5 },
+    soldier: { food: 30, gold: 20 },
+    archer: { food: 25, wood: 15, gold: 10 }
+  };
+  const c = costs[type];
+  if (!c) return;
+  if (res.pop >= res.maxpop) { log('População máxima! Constrói casas.'); return; }
+  for (let r in c) if (res[r] < c[r]) { log('Recursos insuficientes!'); return; }
+  for (let r in c) res[r] -= c[r];
+  units[type + 's'] = (units[type + 's'] || 0) + 1;
+  res.pop++;
+  addXP(5);
+  log('Novo ' + type + ' treinado!');
+  save();
   updateUI();
 }
 
-setInterval(() => {
-  let g = 0, f = 0, w = 0;
+function showTab(tab) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  buildPanel.innerHTML = '';
+  if (tab === 'build') {
+    for (let t in buildingTypes) {
+      const b = buildingTypes[t];
+      const btn = document.createElement('button');
+      btn.className = 'build-btn';
+      btn.innerHTML = b.icon + '<br>' + b.name;
+      btn.onclick = () => build(t);
+      buildPanel.appendChild(btn);
+    }
+  } else if (tab === 'train') {
+    const trains = [
+      { type: 'villager', icon: '👤', name: 'Aldeão' },
+      { type: 'soldier', icon: '🛡️', name: 'Soldado' },
+      { type: 'archer', icon: '🏹', name: 'Arqueiro' }
+    ];
+    trains.forEach(tr => {
+      const btn = document.createElement('button');
+      btn.className = 'build-btn';
+      btn.innerHTML = tr.icon + '<br>' + tr.name;
+      btn.onclick = () => train(tr.type);
+      buildPanel.appendChild(btn);
+    });
+  } else {
+    buildPanel.innerHTML = '<div style="padding:10px;font-size:13px;">Aldeões: ' + units.villagers + ' | Soldados: ' + units.soldiers + ' | Arqueiros: ' + units.archers + '<br>Edifícios: ' + buildings.length + '</div>';
+  }
+}
+
+function productionTick() {
+  let g=0, w=0, f=0, s=0;
   buildings.forEach(b => {
-    if (b.type === 'mine') g += 1.2;
-    if (b.type === 'farm') f += 1.5;
-    if (b.type === 'house') w += 0.3;
+    if (b.type === 'mine') g += 1.8;
+    if (b.type === 'lumber') w += 1.6;
+    if (b.type === 'farm') f += 2.2;
+    if (b.type === 'quarry') s += 1.0;
   });
-  g += res.pop * 0.25;
-  f += res.pop * 0.4;
-  w += res.pop * 0.15;
-  res.gold += g;
-  res.food += f;
-  res.wood += w;
+  g += units.villagers * 0.4;
+  w += units.villagers * 0.3;
+  f += units.villagers * 0.5;
+  res.gold += g; res.wood += w; res.food += f; res.stone += s;
   updateUI();
-}, 1800);
+}
 
-// Start with one house
-build('house');
-res.wood += 20;
+function waveTick() {
+  nextWaveTimer++;
+  if (nextWaveTimer >= 45) {
+    nextWaveTimer = 0;
+    startWave();
+  }
+}
+
+function startWave() {
+  wave++;
+  const strength = 5 + wave * 3;
+  const defense = units.soldiers * 4 + units.archers * 3 + buildings.filter(b => b.type === 'tower').length * 8 + buildings.filter(b => b.type === 'wall').length * 2;
+  if (defense >= strength) {
+    log('Onda ' + wave + ' derrotada! Defesa forte.');
+    addXP(15 + wave * 2);
+    res.gold += 10 + wave * 5;
+  } else {
+    const loss = Math.min(units.soldiers + units.archers, Math.ceil((strength - defense) / 3));
+    units.soldiers = Math.max(0, units.soldiers - Math.ceil(loss * 0.6));
+    units.archers = Math.max(0, units.archers - Math.ceil(loss * 0.4));
+    res.pop = units.villagers + units.soldiers + units.archers;
+    log('Onda ' + wave + ' atacou! Perdeste tropas.');
+  }
+  save();
+  updateUI();
+}
+
+function save() {
+  localStorage.setItem('imperioSol', JSON.stringify({ res, buildings, units, wave }));
+}
+
+function load() {
+  const data = localStorage.getItem('imperioSol');
+  if (data) {
+    const s = JSON.parse(data);
+    res = s.res || res;
+    units = s.units || units;
+    wave = s.wave || 0;
+    buildings = s.buildings || [];
+    map.innerHTML = '';
+    buildings.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'building ' + b.type;
+      el.innerHTML = buildingTypes[b.type].icon + '<small>' + buildingTypes[b.type].name + '</small>';
+      el.style.left = (10 + Math.random() * (map.clientWidth - 90)) + 'px';
+      el.style.top = (10 + Math.random() * (map.clientHeight - 90)) + 'px';
+      map.appendChild(el);
+    });
+  }
+}
+
+load();
+showTab('build');
 updateUI();
+setInterval(productionTick, 2000);
+setInterval(waveTick, 2000);
 </script>
 </body>
 </html>
