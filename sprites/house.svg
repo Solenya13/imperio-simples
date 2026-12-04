@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8B4513"/>
+      <stop offset="100%" stop-color="#5D2E0C"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5DEB3"/>
+      <stop offset="100%" stop-color="#D2B48C"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="50" cy="85" rx="35" ry="8" fill="#2d5016"/>
+  <polygon points="15,55 50,20 85,55" fill="url(#roof)"/>
+  <rect x="25" y="50" width="50" height="35" fill="url(#wall)"/>
+  <rect x="42" y="65" width="16" height="20" fill="#654321"/>
+  <rect x="60" y="58" width="12" height="12" fill="#87CEEB"/>
+  <polygon points="48,15 52,15 52,25 48,25" fill="#A0522D"/>
+</svg>
