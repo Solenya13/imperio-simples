@@ -24,15 +24,16 @@ button.sel { outline:2px solid #fff; }
 <div id="log">Toca num edifício e depois no mapa para colocar.</div>
 <div id="bottom"></div>
 <script>
+const v = '?v=3';
 const sprites = {
-  house: "sprites/house.svg",
-  farm: "sprites/farm.svg",
-  lumber: "sprites/lumber.svg",
-  mine: "sprites/mine.svg",
-  quarry: "sprites/quarry.svg",
-  barracks: "sprites/barracks.svg",
-  tower: "sprites/tower.svg",
-  tree: "sprites/tree.svg"
+  house: "sprites/house.svg" + v,
+  farm: "sprites/farm.svg" + v,
+  lumber: "sprites/lumber.svg" + v,
+  mine: "sprites/mine.svg" + v,
+  quarry: "sprites/quarry.svg" + v,
+  barracks: "sprites/barracks.svg" + v,
+  tower: "sprites/tower.svg" + v,
+  tree: "sprites/tree.svg" + v
 };
 let res = {g:200, w:120, f:80, s:40};
 let placing = null;
